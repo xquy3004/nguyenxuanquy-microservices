@@ -86,10 +86,4 @@ Ví dụ body cho hình ảnh, với ID sản phẩm đã tạo trước:
 {"product": {"id": 1}, "imageUrl": "https://example.com/product.png"}
 ```
 
-### Kiểm thử Postman
-
-Import `backend/product-service/postman/Lab02-Product-Service.postman_collection.json` vào Postman. Khi Product Service đang chạy trên cổng `8081`, chạy toàn bộ collection bằng Collection Runner theo thứ tự các thư mục. Collection tự lấy ID từ phản hồi tạo mới, kiểm tra CRUD và lỗi, rồi xóa các bản ghi thử do collection tạo.
-
-Collection đã được thực thi bằng Newman: 60 requests, 77 assertions, không có lỗi. Đã đối chiếu dữ liệu tạo/sửa trực tiếp trong Database và xác nhận các bản ghi thử được xóa sau khi kiểm tra. Bước `clean compile` thành công.
-
 MariaDB/XAMPP vẫn có cảnh báo nhận diện phiên bản từ Hibernate MySQLDialect; việc tạo bảng, khóa ngoại và các API CRUD nêu trên đã được kiểm thử thành công trên hệ Database này.
