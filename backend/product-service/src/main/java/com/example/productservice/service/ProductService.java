@@ -1,17 +1,21 @@
 package com.example.productservice.service;
 
-import com.example.productservice.entity.Brand;
-import com.example.productservice.entity.Category;
-import com.example.productservice.entity.Product;
-import com.example.productservice.repository.BrandRepository;
-import com.example.productservice.repository.CategoryRepository;
-import com.example.productservice.repository.ProductImageRepository;
-import com.example.productservice.repository.ProductRepository;
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-import java.util.List;
+
+import com.example.productservice.dto.ProductResponse;
+import com.example.productservice.entity.Brand;
+import com.example.productservice.entity.Category;
+import com.example.productservice.entity.Product;
+import com.example.productservice.exception.ResourceNotFoundException;
+import com.example.productservice.repository.BrandRepository;
+import com.example.productservice.repository.CategoryRepository;
+import com.example.productservice.repository.ProductImageRepository;
+import com.example.productservice.repository.ProductRepository;
 
 @Service
 @Transactional
@@ -30,13 +34,33 @@ public class ProductService {
         this.imageRepository = imageRepository;
     }
 
-    public List<Product> getAll() {
-        return repository.findAll();
+    private ProductResponse toResponse(Product product) {
+        return new ProductResponse(
+            product.getId(),
+            product.getName(),
+            product.getPrice());
     }
 
-    public Product getById(Long id) {
+    public List<ProductResponse> getAll() {
+        return repository.findAll()
+        .stream()
+        .map(this::toResponse)
+        .toList();
+    }
+
+    public ProductResponse getById(Long id) {
+        Product product = repository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Không tìm thấy sản phẩm: " + id
+                        )
+                );
+        return toResponse(product);
+    }
+
+    private Product findEntityById(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sản phẩm: " + id));
     }
 
     public Product create(Product input) {
@@ -46,7 +70,7 @@ public class ProductService {
     }
 
     public Product update(Long id, Product input) {
-        Product product = getById(id);
+        Product product = findEntityById(id);
         copyFields(product, input);
         return repository.save(product);
     }
@@ -68,7 +92,7 @@ public class ProductService {
     }
 
     public void delete(Long id) {
-        Product product = getById(id);
+        Product product = findEntityById(id);
         if (imageRepository.existsByProductId(id)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Product is referenced by an image");
         }
