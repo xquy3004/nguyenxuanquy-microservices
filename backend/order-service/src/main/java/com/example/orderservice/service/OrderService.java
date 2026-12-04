@@ -1,14 +1,21 @@
 package com.example.orderservice.service;
 
 import com.example.orderservice.client.ProductClient;
+import com.example.orderservice.dto.OrderItemRequest;
+import com.example.orderservice.dto.OrderRequest;
+import com.example.orderservice.dto.OrderResponse;
 import com.example.orderservice.dto.ProductResponse;
 import com.example.orderservice.entity.Order;
+import com.example.orderservice.entity.OrderItem;
+import com.example.orderservice.exception.ResourceNotFoundException;
 import com.example.orderservice.repository.OrderRepository;
 import com.example.orderservice.repository.OrderItemRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -30,6 +37,101 @@ public class OrderService {
 
     public ProductResponse getProduct(Long productId) {
         return productClient.getById(productId);
+    }
+
+    @Transactional
+    public OrderResponse createOrder(OrderRequest request) {
+        BigDecimal totalAmount = BigDecimal.ZERO;
+
+        Order order = new Order();
+        order.setCustomerId(1L);
+        order.setStatus("PENDING");
+
+        List<OrderItem> orderItems = new ArrayList<>();
+
+        for (OrderItemRequest item : request.items()) {
+            // Gọi Product Service
+            ProductResponse product = productClient.getById(item.productId());
+            if (product == null || product.price() == null) {
+                throw new ResourceNotFoundException("Không tìm thấy sản phẩm: " + item.productId());
+            }
+
+            // Tính thành tiền
+            BigDecimal amount = product.price()
+                    .multiply(BigDecimal.valueOf(item.quantity()));
+
+            // Tính tổng tiền đơn hàng
+            totalAmount = totalAmount.add(amount);
+
+            // Tạo OrderItem tương ứng
+            OrderItem orderItem = new OrderItem();
+            orderItem.setProductId(product.id());
+            orderItem.setQuantity(item.quantity());
+            orderItem.setUnitPrice(product.price());
+            orderItems.add(orderItem);
+        }
+
+        // Cập nhật tổng tiền đơn hàng
+        order.setTotalAmount(totalAmount);
+
+        // Lưu Order và OrderItem
+        Order savedOrder = repository.save(order);
+        for (OrderItem orderItem : orderItems) {
+            orderItem.setOrder(savedOrder);
+        }
+        itemRepository.saveAll(orderItems);
+
+        // Chuyển đổi Entity sang OrderResponse và trả về kết quả
+        return new OrderResponse(savedOrder.getId(), savedOrder.getTotalAmount());
+    }
+
+    @Transactional
+    public OrderResponse createOrder(OrderRequest request) {
+        BigDecimal totalAmount = BigDecimal.ZERO;
+
+        // Khởi tạo đơn hàng
+        Order order = new Order();
+        order.setCustomerId(1L);
+        order.setStatus("PENDING");
+        order.setTotalAmount(BigDecimal.ZERO);
+
+        List<OrderItem> orderItems = new ArrayList<>();
+
+        for (OrderItemRequest item : request.items()) {
+            // Gọi Product Service
+            ProductResponse product = productClient.getById(item.productId());
+
+            if (product == null || product.price() == null) {
+                throw new ResourceNotFoundException("Không tìm thấy sản phẩm: " + item.productId());
+            }
+
+            // Tính thành tiền
+            BigDecimal amount = product.price()
+                    .multiply(BigDecimal.valueOf(item.quantity()));
+
+            // Tính tổng tiền đơn hàng
+            totalAmount = totalAmount.add(amount);
+
+            // Tạo OrderItem tương ứng
+            OrderItem orderItem = new OrderItem();
+            orderItem.setProductId(product.id());
+            orderItem.setQuantity(item.quantity());
+            orderItem.setUnitPrice(product.price());
+            orderItems.add(orderItem);
+        }
+
+        // Cập nhật tổng tiền đơn hàng
+        order.setTotalAmount(totalAmount);
+
+        // Lưu Order và OrderItem
+        Order savedOrder = repository.save(order);
+        for (OrderItem orderItem : orderItems) {
+            orderItem.setOrder(savedOrder);
+        }
+        itemRepository.saveAll(orderItems);
+
+        // Chuyển đổi Entity sang OrderResponse và trả về kết quả
+        return new OrderResponse(savedOrder.getId(), savedOrder.getTotalAmount());
     }
 
     public List<Order> getAll() {
