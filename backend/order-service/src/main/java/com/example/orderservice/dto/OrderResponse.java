@@ -1,8 +1,13 @@
 package com.example.orderservice.dto;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public record OrderResponse(
-    Long id,
-    BigDecimal totalAmount
-) {}
+        Long id,
+        Long customerId,
+        String status,
+        BigDecimal totalAmount,
+        List<OrderItemResponse> items
+) {
+}

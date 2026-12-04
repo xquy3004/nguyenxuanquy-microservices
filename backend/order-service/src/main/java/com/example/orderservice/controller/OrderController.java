@@ -2,8 +2,8 @@ package com.example.orderservice.controller;
 
 import com.example.orderservice.dto.OrderRequest;
 import com.example.orderservice.dto.OrderResponse;
+import com.example.orderservice.dto.OrderUpdateRequest;
 import com.example.orderservice.dto.ProductResponse;
-import com.example.orderservice.entity.Order;
 import com.example.orderservice.service.OrderService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -27,26 +27,25 @@ public class OrderController {
     }
 
     @GetMapping
-    public List<Order> getAll() {
+    public List<OrderResponse> getAll() {
         return service.getAll();
     }
 
     @GetMapping("/{id}")
-    public Order getById(@PathVariable Long id) {
+    public OrderResponse getById(@PathVariable Long id) {
         return service.getById(id);
     }
 
     @PostMapping
-    public ResponseEntity<OrderResponse> createOrder(
-            @Valid @RequestBody OrderRequest request) {
+    public ResponseEntity<OrderResponse> createOrder(@Valid @RequestBody OrderRequest request) {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(service.createOrder(request));
     }
 
     @PutMapping("/{id}")
-    public Order update(@PathVariable Long id, @Valid @RequestBody Order input) {
-        return service.update(id, input);
+    public OrderResponse update(@PathVariable Long id, @Valid @RequestBody OrderUpdateRequest request) {
+        return service.updateStatus(id, request);
     }
 
     @DeleteMapping("/{id}")
@@ -55,4 +54,3 @@ public class OrderController {
         service.delete(id);
     }
 }
-

@@ -1,6 +1,9 @@
 package com.example.productservice.service;
 
+import com.example.productservice.dto.CategoryRequest;
+import com.example.productservice.dto.CategoryResponse;
 import com.example.productservice.entity.Category;
+import com.example.productservice.exception.ResourceNotFoundException;
 import com.example.productservice.repository.CategoryRepository;
 import com.example.productservice.repository.ProductRepository;
 import org.springframework.http.HttpStatus;
@@ -21,35 +24,48 @@ public class CategoryService {
         this.productRepository = productRepository;
     }
 
-    public List<Category> getAll() {
-        return repository.findAll();
+    private CategoryResponse toResponse(Category category) {
+        return new CategoryResponse(
+                category.getId(),
+                category.getName(),
+                category.getDescription()
+        );
     }
 
-    public Category getById(Long id) {
+    private Category findEntityById(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy loại sản phẩm: " + id));
     }
 
-    public Category create(Category input) {
+    public List<CategoryResponse> getAll() {
+        return repository.findAll().stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public CategoryResponse getById(Long id) {
+        return toResponse(findEntityById(id));
+    }
+
+    public CategoryResponse create(CategoryRequest request) {
         Category category = new Category();
-        category.setName(input.getName());
-        category.setDescription(input.getDescription());
-        return repository.save(category);
+        category.setName(request.name());
+        category.setDescription(request.description());
+        return toResponse(repository.save(category));
     }
 
-    public Category update(Long id, Category input) {
-        Category category = getById(id);
-        category.setName(input.getName());
-        category.setDescription(input.getDescription());
-        return repository.save(category);
+    public CategoryResponse update(Long id, CategoryRequest request) {
+        Category category = findEntityById(id);
+        category.setName(request.name());
+        category.setDescription(request.description());
+        return toResponse(repository.save(category));
     }
 
     public void delete(Long id) {
-        Category category = getById(id);
+        Category category = findEntityById(id);
         if (productRepository.existsByCategoryId(id)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Category is referenced by a product");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Không thể xóa loại sản phẩm đang có sản phẩm thuộc về");
         }
         repository.delete(category);
     }
 }
-

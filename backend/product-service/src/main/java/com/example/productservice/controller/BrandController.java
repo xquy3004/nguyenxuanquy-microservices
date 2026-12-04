@@ -1,6 +1,7 @@
 package com.example.productservice.controller;
 
-import com.example.productservice.entity.Brand;
+import com.example.productservice.dto.BrandRequest;
+import com.example.productservice.dto.BrandResponse;
 import com.example.productservice.service.BrandService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -18,24 +19,24 @@ public class BrandController {
     }
 
     @GetMapping
-    public List<Brand> getAll() {
+    public List<BrandResponse> getAll() {
         return service.getAll();
     }
 
     @GetMapping("/{id}")
-    public Brand getById(@PathVariable Long id) {
+    public BrandResponse getById(@PathVariable Long id) {
         return service.getById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Brand create(@Valid @RequestBody Brand input) {
-        return service.create(input);
+    public BrandResponse create(@Valid @RequestBody BrandRequest request) {
+        return service.create(request);
     }
 
     @PutMapping("/{id}")
-    public Brand update(@PathVariable Long id, @Valid @RequestBody Brand input) {
-        return service.update(id, input);
+    public BrandResponse update(@PathVariable Long id, @Valid @RequestBody BrandRequest request) {
+        return service.update(id, request);
     }
 
     @DeleteMapping("/{id}")
@@ -44,4 +45,3 @@ public class BrandController {
         service.delete(id);
     }
 }
-

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { productService } from "../../services/productService";
 import { orderService } from "../../services/orderService";
 import ProductCard from "../../components/ProductCard";
@@ -10,9 +10,11 @@ export default function ProductListPage() {
   const [selectedProducts, setSelectedProducts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  // Lấy danh sách sản phẩm từ API
+  const keyword = (searchParams.get("q") || "").trim().toLowerCase();
+
   useEffect(() => {
     async function loadProducts() {
       try {
@@ -29,7 +31,10 @@ export default function ProductListPage() {
     loadProducts();
   }, []);
 
-  // Xử lý lựa chọn sản phẩm (thêm vào giỏ)
+  const filteredProducts = keyword
+    ? products.filter((p) => (p.name || "").toLowerCase().includes(keyword))
+    : products;
+
   function handleAddToCart(product, quantity) {
     setSelectedProducts((prev) => {
       const existing = prev.find((item) => item.id === product.id);
@@ -44,7 +49,6 @@ export default function ProductListPage() {
     });
   }
 
-  // Xử lý thay đổi số lượng trong giỏ
   function handleUpdateQuantity(productId, newQuantity) {
     if (newQuantity <= 0) {
       handleRemoveFromCart(productId);
@@ -57,12 +61,10 @@ export default function ProductListPage() {
     );
   }
 
-  // Xóa sản phẩm khỏi giỏ
   function handleRemoveFromCart(productId) {
     setSelectedProducts((prev) => prev.filter((item) => item.id !== productId));
   }
 
-  // Xử lý sự kiện đặt hàng (handleCreateOrder)
   async function handleCreateOrder() {
     if (selectedProducts.length === 0) {
       alert("Vui lòng chọn sản phẩm!");
@@ -92,20 +94,42 @@ export default function ProductListPage() {
   return (
     <div>
       <div className="section-header">
-        <h2>Danh sách sản phẩm</h2>
+        <h2>
+          Danh sách sản phẩm
+          {keyword && (
+            <span style={{ fontSize: "15px", fontWeight: 400, marginLeft: "10px", color: "var(--text-muted)" }}>
+              (Tìm kiếm: &quot;{searchParams.get("q")}&quot;)
+            </span>
+          )}
+        </h2>
+        {keyword && (
+          <button
+            type="button"
+            className="btn-outline"
+            onClick={() => setSearchParams({})}
+          >
+            Xóa bộ lọc
+          </button>
+        )}
       </div>
 
       {error && <div className="status-banner error">{error}</div>}
 
       <div className="shop-layout">
         <div className="product-grid">
-          {products.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onAddToCart={handleAddToCart}
-            />
-          ))}
+          {filteredProducts.length === 0 ? (
+            <div className="admin-card" style={{ gridColumn: "1 / -1" }}>
+              Không tìm thấy sản phẩm phù hợp.
+            </div>
+          ) : (
+            filteredProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                onAddToCart={handleAddToCart}
+              />
+            ))
+          )}
         </div>
 
         <Cart

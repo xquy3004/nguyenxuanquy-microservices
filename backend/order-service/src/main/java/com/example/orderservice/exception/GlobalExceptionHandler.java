@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.server.ResponseStatusException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -56,5 +57,13 @@ public class GlobalExceptionHandler {
                         "message",
                         "Không tìm thấy dữ liệu tại Service phụ thuộc"
                 ));
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<?> handleResponseStatus(ResponseStatusException ex) {
+        String message = ex.getReason() != null ? ex.getReason() : "Đã xảy ra lỗi";
+        return ResponseEntity
+                .status(ex.getStatusCode())
+                .body(Map.of("message", message));
     }
 }

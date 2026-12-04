@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.productservice.dto.ProductRequest;
 import com.example.productservice.dto.ProductResponse;
 import com.example.productservice.entity.Brand;
 import com.example.productservice.entity.Category;
@@ -36,25 +37,26 @@ public class ProductService {
 
     private ProductResponse toResponse(Product product) {
         return new ProductResponse(
-            product.getId(),
-            product.getName(),
-            product.getPrice());
+                product.getId(),
+                product.getName(),
+                product.getPrice(),
+                product.getQuantity(),
+                product.getCategory() != null ? product.getCategory().getId() : null,
+                product.getCategory() != null ? product.getCategory().getName() : null,
+                product.getBrand() != null ? product.getBrand().getId() : null,
+                product.getBrand() != null ? product.getBrand().getName() : null
+        );
     }
 
     public List<ProductResponse> getAll() {
         return repository.findAll()
-        .stream()
-        .map(this::toResponse)
-        .toList();
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
     public ProductResponse getById(Long id) {
-        Product product = repository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Không tìm thấy sản phẩm: " + id
-                        )
-                );
+        Product product = findEntityById(id);
         return toResponse(product);
     }
 
@@ -63,30 +65,26 @@ public class ProductService {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sản phẩm: " + id));
     }
 
-    public Product create(Product input) {
+    public ProductResponse create(ProductRequest request) {
         Product product = new Product();
-        copyFields(product, input);
-        return repository.save(product);
+        copyFields(product, request);
+        return toResponse(repository.save(product));
     }
 
-    public Product update(Long id, Product input) {
+    public ProductResponse update(Long id, ProductRequest request) {
         Product product = findEntityById(id);
-        copyFields(product, input);
-        return repository.save(product);
+        copyFields(product, request);
+        return toResponse(repository.save(product));
     }
 
-    private void copyFields(Product product, Product input) {
-        if (input.getCategory() == null || input.getCategory().getId() == null
-                || input.getBrand() == null || input.getBrand().getId() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Category ID and brand ID are required");
-        }
-        Category category = categoryRepository.findById(input.getCategory().getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found"));
-        Brand brand = brandRepository.findById(input.getBrand().getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Brand not found"));
-        product.setName(input.getName());
-        product.setPrice(input.getPrice());
-        product.setQuantity(input.getQuantity());
+    private void copyFields(Product product, ProductRequest request) {
+        Category category = categoryRepository.findById(request.categoryId())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy loại sản phẩm: " + request.categoryId()));
+        Brand brand = brandRepository.findById(request.brandId())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thương hiệu: " + request.brandId()));
+        product.setName(request.name());
+        product.setPrice(request.price());
+        product.setQuantity(request.quantity());
         product.setCategory(category);
         product.setBrand(brand);
     }
@@ -94,9 +92,8 @@ public class ProductService {
     public void delete(Long id) {
         Product product = findEntityById(id);
         if (imageRepository.existsByProductId(id)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Product is referenced by an image");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Không thể xóa sản phẩm đang có hình ảnh liên kết");
         }
         repository.delete(product);
     }
 }
-

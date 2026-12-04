@@ -13,7 +13,33 @@ export default function AdminLayout() {
           >
             Dashboard
           </NavLink>
-          <Link to="/">← Về trang Client</Link>
+          <NavLink
+            to="/admin/categories"
+            className={({ isActive }) => (isActive ? "active" : "")}
+          >
+            Quản lý loại sản phẩm
+          </NavLink>
+          <NavLink
+            to="/admin/brands"
+            className={({ isActive }) => (isActive ? "active" : "")}
+          >
+            Quản lý thương hiệu
+          </NavLink>
+          <NavLink
+            to="/admin/products"
+            className={({ isActive }) => (isActive ? "active" : "")}
+          >
+            Quản lý sản phẩm
+          </NavLink>
+          <NavLink
+            to="/admin/orders"
+            className={({ isActive }) => (isActive ? "active" : "")}
+          >
+            Quản lý đơn hàng
+          </NavLink>
+          <Link to="/" style={{ marginTop: "12px", borderTop: "1px solid rgba(255,255,255,0.15)", paddingTop: "14px" }}>
+            ← Về trang Client
+          </Link>
         </nav>
       </aside>
 

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 export default function ProductCard({ product, onAddToCart }) {
   const [quantity, setQuantity] = useState(1);
@@ -11,8 +12,20 @@ export default function ProductCard({ product, onAddToCart }) {
 
   return (
     <div className="product-card">
-      <div className="product-thumb">📦</div>
-      <div className="product-title">{product.name}</div>
+      <Link to={`/products/${product.id}`} className="product-thumb">
+        📦
+      </Link>
+
+      <Link to={`/products/${product.id}`} className="product-title">
+        {product.name}
+      </Link>
+
+      {(product.categoryName || product.brandName) && (
+        <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>
+          {[product.categoryName, product.brandName].filter(Boolean).join(" • ")}
+        </div>
+      )}
+
       <div className="product-price">
         {Number(product.price).toLocaleString("vi-VN")} đ
       </div>

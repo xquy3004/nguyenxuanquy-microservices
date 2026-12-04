@@ -1,6 +1,20 @@
-import { NavLink, Link } from "react-router-dom";
+import { useState } from "react";
+import { NavLink, Link, useNavigate } from "react-router-dom";
 
 export default function Header() {
+  const [keyword, setKeyword] = useState("");
+  const navigate = useNavigate();
+
+  function handleSearch(e) {
+    e.preventDefault();
+    const q = keyword.trim();
+    if (q) {
+      navigate(`/products?q=${encodeURIComponent(q)}`);
+    } else {
+      navigate("/products");
+    }
+  }
+
   return (
     <header className="site-header">
       <div className="container">
@@ -13,14 +27,15 @@ export default function Header() {
             </div>
           </Link>
 
-          <div className="header-search">
+          <form className="header-search" onSubmit={handleSearch}>
             <span>🔍</span>
             <input
               type="text"
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
               placeholder="Tìm kiếm sản phẩm..."
-              readOnly
             />
-          </div>
+          </form>
 
           <div className="header-actions">
             <Link to="/admin" className="btn-outline">

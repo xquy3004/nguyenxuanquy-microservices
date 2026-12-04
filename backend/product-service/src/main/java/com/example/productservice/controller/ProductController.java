@@ -1,6 +1,6 @@
 package com.example.productservice.controller;
 
-import com.example.productservice.entity.Product;
+import com.example.productservice.dto.ProductRequest;
 import com.example.productservice.dto.ProductResponse;
 import com.example.productservice.service.ProductService;
 import jakarta.validation.Valid;
@@ -30,13 +30,13 @@ public class ProductController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Product create(@Valid @RequestBody Product input) {
-        return service.create(input);
+    public ProductResponse create(@Valid @RequestBody ProductRequest request) {
+        return service.create(request);
     }
 
     @PutMapping("/{id}")
-    public Product update(@PathVariable Long id, @Valid @RequestBody Product input) {
-        return service.update(id, input);
+    public ProductResponse update(@PathVariable Long id, @Valid @RequestBody ProductRequest request) {
+        return service.update(id, request);
     }
 
     @DeleteMapping("/{id}")
@@ -45,4 +45,3 @@ public class ProductController {
         service.delete(id);
     }
 }
-
