@@ -1,5 +1,7 @@
 package com.example.orderservice.service;
 
+import com.example.orderservice.client.ProductClient;
+import com.example.orderservice.dto.ProductResponse;
 import com.example.orderservice.entity.Order;
 import com.example.orderservice.repository.OrderRepository;
 import com.example.orderservice.repository.OrderItemRepository;
@@ -15,10 +17,19 @@ public class OrderService {
 
     private final OrderRepository repository;
     private final OrderItemRepository itemRepository;
+    private final ProductClient productClient;
 
-    public OrderService(OrderRepository repository, OrderItemRepository itemRepository) {
+    public OrderService(
+            OrderRepository repository,
+            OrderItemRepository itemRepository,
+            ProductClient productClient) {
         this.repository = repository;
         this.itemRepository = itemRepository;
+        this.productClient = productClient;
+    }
+
+    public ProductResponse getProduct(Long productId) {
+        return productClient.getById(productId);
     }
 
     public List<Order> getAll() {
