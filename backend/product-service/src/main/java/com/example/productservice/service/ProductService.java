@@ -96,4 +96,29 @@ public class ProductService {
         }
         repository.delete(product);
     }
+
+    public void deductInventory(Long productId, Integer quantity) {
+        if (productId == null || productId <= 0) {
+            throw new IllegalArgumentException("Mã sản phẩm không hợp lệ: " + productId);
+        }
+        if (quantity == null || quantity <= 0) {
+            throw new IllegalArgumentException("Số lượng trừ tồn kho phải lớn hơn 0: " + quantity);
+        }
+
+        Product product = findEntityById(productId);
+        int currentQty = product.getQuantity() != null ? product.getQuantity() : 0;
+        if (currentQty < quantity) {
+            throw new IllegalStateException(
+                    "Không đủ tồn kho cho sản phẩm #" + productId
+                            + " (Hiện có: " + currentQty + ", yêu cầu: " + quantity + ")"
+            );
+        }
+
+        product.setQuantity(currentQty - quantity);
+        repository.save(product);
+        System.out.println(
+                "ProductService - Đã trừ tồn kho sản phẩm #" + productId
+                        + " (" + product.getName() + "): " + currentQty + " -> " + product.getQuantity()
+        );
+    }
 }
