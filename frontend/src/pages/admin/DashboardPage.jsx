@@ -4,12 +4,14 @@ import { categoryService } from "../../services/categoryService";
 import { brandService } from "../../services/brandService";
 import { productService } from "../../services/productService";
 import { orderService } from "../../services/orderService";
+import { customerService } from "../../services/customerService";
 
 export default function DashboardPage() {
   const [stats, setStats] = useState({
     categories: 0,
     brands: 0,
     products: 0,
+    customers: 0,
     orders: 0,
     revenue: 0,
   });
@@ -19,10 +21,11 @@ export default function DashboardPage() {
     async function loadStats() {
       try {
         setError("");
-        const [categories, brands, products, orders] = await Promise.all([
+        const [categories, brands, products, customers, orders] = await Promise.all([
           categoryService.getAll(),
           brandService.getAll(),
           productService.getAll(),
+          customerService.getAll(),
           orderService.getAll(),
         ]);
 
@@ -35,11 +38,12 @@ export default function DashboardPage() {
           categories: categories.length,
           brands: brands.length,
           products: products.length,
+          customers: customers.length,
           orders: orders.length,
           revenue,
         });
       } catch (err) {
-        setError("Không thể tải đầy đủ thống kê. Hãy đảm bảo cả 2 Microservices đang chạy.");
+        setError("Không thể tải đầy đủ thống kê. Hãy đảm bảo cả 3 Microservices (8081, 8082, 8083) đang chạy.");
       }
     }
     loadStats();
@@ -67,6 +71,10 @@ export default function DashboardPage() {
           <strong>{stats.products}</strong>
         </div>
         <div className="stat-card">
+          <span>Khách hàng</span>
+          <strong>{stats.customers}</strong>
+        </div>
+        <div className="stat-card">
           <span>Đơn hàng</span>
           <strong>{stats.orders}</strong>
         </div>
@@ -91,6 +99,9 @@ export default function DashboardPage() {
           </Link>
           <Link to="/admin/products" className="btn-outline">
             Quản lý sản phẩm
+          </Link>
+          <Link to="/admin/customers" className="btn-outline">
+            Quản lý khách hàng
           </Link>
           <Link to="/admin/orders" className="btn-primary">
             Quản lý đơn hàng

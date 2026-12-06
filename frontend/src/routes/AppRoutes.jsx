@@ -9,6 +9,7 @@ import DashboardPage from "../pages/admin/DashboardPage";
 import CategoryAdminPage from "../pages/admin/CategoryAdminPage";
 import BrandAdminPage from "../pages/admin/BrandAdminPage";
 import ProductAdminPage from "../pages/admin/ProductAdminPage";
+import CustomerAdminPage from "../pages/admin/CustomerAdminPage";
 import OrderAdminPage from "../pages/admin/OrderAdminPage";
 
 export default function AppRoutes() {
@@ -26,6 +27,7 @@ export default function AppRoutes() {
         <Route path="categories" element={<CategoryAdminPage />} />
         <Route path="brands" element={<BrandAdminPage />} />
         <Route path="products" element={<ProductAdminPage />} />
+        <Route path="customers" element={<CustomerAdminPage />} />
         <Route path="orders" element={<OrderAdminPage />} />
       </Route>
     </Routes>
