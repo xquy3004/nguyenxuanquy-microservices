@@ -19,8 +19,8 @@ public class CustomerController {
     }
 
     @GetMapping
-    public List<CustomerResponse> getAll() {
-        return service.getAll();
+    public List<CustomerResponse> getAll(@RequestParam(required = false) String keyword) {
+        return service.search(keyword);
     }
 
     @GetMapping("/{id}")

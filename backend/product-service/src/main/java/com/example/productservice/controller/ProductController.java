@@ -19,8 +19,11 @@ public class ProductController {
     }
 
     @GetMapping
-    public List<ProductResponse> getAll() {
-        return service.getAll();
+    public List<ProductResponse> getAll(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) Long brandId) {
+        return service.search(keyword, categoryId, brandId);
     }
 
     @GetMapping("/{id}")

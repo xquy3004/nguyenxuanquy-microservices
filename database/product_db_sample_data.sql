@@ -34,13 +34,13 @@ INSERT IGNORE INTO products (id, name, price, quantity, category_id, brand_id) V
 
 -- 4. Dữ liệu mẫu bảng product_images (10 bản ghi)
 INSERT IGNORE INTO product_images (id, product_id, image_url) VALUES
-(1, 1, 'https://placehold.co/400x300?text=Dell+Inspiron+15'),
-(2, 2, 'https://placehold.co/400x300?text=Sony+WH-1000XM5'),
-(4, 4, 'https://placehold.co/400x300?text=Logitech+G102'),
-(5, 5, 'https://placehold.co/400x300?text=MacBook+Air+M2'),
-(6, 6, 'https://placehold.co/400x300?text=Asus+Vivobook+15'),
-(7, 7, 'https://placehold.co/400x300?text=Logitech+G+Pro+X'),
-(8, 8, 'https://placehold.co/400x300?text=iPhone+15'),
-(9, 9, 'https://placehold.co/400x300?text=Galaxy+S24'),
-(10, 10, 'https://placehold.co/400x300?text=Dell+UltraSharp+24'),
-(11, 11, 'https://placehold.co/400x300?text=Samsung+Odyssey+G4');
+(1, 1, '/images/products/dell-inspiron-15.jpg'),
+(2, 2, '/images/products/sony-wh-1000xm5.jpg'),
+(4, 4, '/images/products/logitech-g102.jpg'),
+(5, 5, '/images/products/macbook-air-m2.jpg'),
+(6, 6, '/images/products/asus-vivobook-15.jpg'),
+(7, 7, '/images/products/logitech-g-pro-x.jpg'),
+(8, 8, '/images/products/iphone-15.jpg'),
+(9, 9, '/images/products/samsung-galaxy-s24.jpg'),
+(10, 10, '/images/products/dell-ultrasharp-24.jpg'),
+(11, 11, '/images/products/samsung-odyssey-g4.jpg');

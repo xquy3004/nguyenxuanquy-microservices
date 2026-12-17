@@ -43,6 +43,17 @@ public class CustomerService {
                 .toList();
     }
 
+    public List<CustomerResponse> search(String keyword) {
+        String normalized = keyword != null ? keyword.trim().toLowerCase() : "";
+        return repository.findAll().stream()
+                .filter(c -> normalized.isEmpty()
+                        || (c.getFullName() != null && c.getFullName().toLowerCase().contains(normalized))
+                        || (c.getEmail() != null && c.getEmail().toLowerCase().contains(normalized))
+                        || (c.getPhone() != null && c.getPhone().toLowerCase().contains(normalized)))
+                .map(this::toResponse)
+                .toList();
+    }
+
     public CustomerResponse getById(Long id) {
         return toResponse(findEntityById(id));
     }
