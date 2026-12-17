@@ -55,6 +55,17 @@ public class ProductService {
                 .toList();
     }
 
+    public List<ProductResponse> search(String keyword, Long categoryId, Long brandId) {
+        String normalized = keyword != null ? keyword.trim().toLowerCase() : "";
+        return repository.findAll()
+                .stream()
+                .filter(p -> normalized.isEmpty() || (p.getName() != null && p.getName().toLowerCase().contains(normalized)))
+                .filter(p -> categoryId == null || (p.getCategory() != null && categoryId.equals(p.getCategory().getId())))
+                .filter(p -> brandId == null || (p.getBrand() != null && brandId.equals(p.getBrand().getId())))
+                .map(this::toResponse)
+                .toList();
+    }
+
     public ProductResponse getById(Long id) {
         Product product = findEntityById(id);
         return toResponse(product);
@@ -120,5 +131,28 @@ public class ProductService {
                 "ProductService - Đã trừ tồn kho sản phẩm #" + productId
                         + " (" + product.getName() + "): " + currentQty + " -> " + product.getQuantity()
         );
+    }
+
+    public void restoreInventory(Long productId, Integer quantity) {
+        if (productId == null || productId <= 0 || quantity == null || quantity <= 0) {
+            throw new IllegalArgumentException(
+                    "Dữ liệu hoàn tồn kho không hợp lệ: productId=" + productId + ", quantity=" + quantity
+            );
+        }
+        Product product = findEntityById(productId);
+        int currentQty = product.getQuantity() != null ? product.getQuantity() : 0;
+        product.setQuantity(currentQty + quantity);
+        repository.save(product);
+        System.out.println(
+                "ProductService - Đã hoàn tồn kho sản phẩm #" + productId
+                        + " (" + product.getName() + "): " + currentQty + " -> " + product.getQuantity()
+        );
+    }
+
+    public List<ProductResponse> findLowStockProducts(int threshold) {
+        return repository.findAll().stream()
+                .filter(p -> p.getQuantity() != null && p.getQuantity() <= threshold)
+                .map(this::toResponse)
+                .toList();
     }
 }

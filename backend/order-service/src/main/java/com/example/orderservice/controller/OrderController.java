@@ -27,8 +27,8 @@ public class OrderController {
     }
 
     @GetMapping
-    public List<OrderResponse> getAll() {
-        return service.getAll();
+    public List<OrderResponse> getAll(@RequestParam(required = false) String status) {
+        return service.getAll(status);
     }
 
     @GetMapping("/{id}")
@@ -46,6 +46,11 @@ public class OrderController {
     @PutMapping("/{id}")
     public OrderResponse update(@PathVariable Long id, @Valid @RequestBody OrderUpdateRequest request) {
         return service.updateStatus(id, request);
+    }
+
+    @PutMapping("/{id}/cancel")
+    public OrderResponse cancel(@PathVariable Long id) {
+        return service.cancelOrder(id);
     }
 
     @DeleteMapping("/{id}")
